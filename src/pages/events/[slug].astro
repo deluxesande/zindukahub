@@ -33,7 +33,7 @@ const calendarHref =
     text: `${event.title} | Zinduka Hub`,
     dates: `${stamp(start)}/${stamp(end)}`,
     details: `${event.description}\n\n${pageUrl}`,
-    location: event.location,
+    ...(event.location && { location: event.location }),
   }).toString();
 
 const schema = [
@@ -45,22 +45,29 @@ const schema = [
     eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
     description: event.about ?? event.description,
     url: pageUrl,
-    location: {
-      '@type': 'Place',
-      name: event.location,
-      address: {
-        '@type': 'PostalAddress',
-        addressLocality: org.address.locality,
-        addressRegion: org.address.region,
-        addressCountry: org.address.country,
+    ...(event.location && {
+      location: {
+        '@type': 'Place',
+        name: event.location,
+        address: {
+          '@type': 'PostalAddress',
+          addressLocality: org.address.locality,
+          addressRegion: org.address.region,
+          addressCountry: org.address.country,
+        },
       },
-    },
-    organizer: { '@id': `${org.url}/#organization` },
-    offers: {
-      '@type': 'Offer',
-      url: event.bookingUrl,
-      availability: 'https://schema.org/InStock',
-    },
+    }),
+    organizer: event.organizers?.map((name) => ({
+      '@type': 'Organization',
+      name,
+    })) ?? { '@id': `${org.url}/#organization` },
+    ...(isUpcoming && {
+      offers: {
+        '@type': 'Offer',
+        url: event.bookingUrl,
+        availability: 'https://schema.org/InStock',
+      },
+    }),
   },
   {
     '@type': 'BreadcrumbList',
@@ -82,7 +89,9 @@ const facts = [
   ...(event.time
     ? [{ icon: 'calendar' as const, label: 'Time', value: event.time }]
     : []),
-  { icon: 'venue' as const, label: 'Venue', value: event.location },
+  ...(event.location
+    ? [{ icon: 'venue' as const, label: 'Venue', value: event.location }]
+    : []),
   ...(event.track
     ? [{ icon: 'users' as const, label: 'For', value: event.track }]
     : []),
@@ -139,7 +148,9 @@ const facts = [
 
           {event.details && event.details.length > 0 && (
             <div class="mt-12">
-              <h2 class="heading-2 text-ink">What to expect</h2>
+              <h2 class="heading-2 text-ink">
+                {isUpcoming ? 'What to expect' : 'Event highlights'}
+              </h2>
               <ul class="mt-5 space-y-3">
                 {event.details.map((detail) => (
                   <li class="flex items-start gap-3 text-sm leading-7 text-ink/70">
@@ -158,9 +169,11 @@ const facts = [
           {event.schedule && event.schedule.length > 0 && (
             <div class="mt-12 border-t border-ink/10 pt-10">
               <h2 class="heading-2 text-ink">Running order</h2>
-              <p class="mt-3 text-sm leading-7 text-ink/50">
-                Times are indicative. Things shift on the day.
-              </p>
+              {isUpcoming && (
+                <p class="mt-3 text-sm leading-7 text-ink/50">
+                  Times are indicative. Things shift on the day.
+                </p>
+              )}
               <dl class="mt-6">
                 {event.schedule.map((slot) => (
                   <div class="flex gap-6 border-t border-ink/10 py-4 first:border-t-0">
@@ -176,7 +189,9 @@ const facts = [
 
           {event.notes && event.notes.length > 0 && (
             <div class="mt-12 border-t border-ink/10 pt-10">
-              <h2 class="heading-2 text-ink">Before you come</h2>
+              <h2 class="heading-2 text-ink">
+                {isUpcoming ? 'Before you come' : 'Event notes'}
+              </h2>
               <dl class="mt-6 grid gap-6 sm:grid-cols-2">
                 {event.notes.map((note) => (
                   <div>
@@ -192,25 +207,32 @@ const facts = [
             </div>
           )}
 
-          <div class="mt-12 border-t border-ink/10 pt-10">
-            <h2 class="heading-2 text-ink">Getting there</h2>
-            <p class="mt-4 flex items-start gap-3 text-sm leading-7 text-ink/70">
-              <Icon name="venue" size={18} class="mt-1 shrink-0 text-brand" />
-              <span>
-                {event.location}, {org.address.locality}, {org.address.region}.
-              </span>
-            </p>
-            <p class="mt-4 text-sm leading-7 text-ink/60">
-              Not sure where to go, or need anything before you arrive?{' '}
-              <a
-                href="/#contact"
-                class="text-brand underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand"
-              >
-                Send us a message
-              </a>{' '}
-              and we will get back to you.
-            </p>
-          </div>
+          {event.location && (
+            <div class="mt-12 border-t border-ink/10 pt-10">
+              <h2 class="heading-2 text-ink">
+                {isUpcoming ? 'Getting there' : 'Venue'}
+              </h2>
+              <p class="mt-4 flex items-start gap-3 text-sm leading-7 text-ink/70">
+                <Icon name="venue" size={18} class="mt-1 shrink-0 text-brand" />
+                <span>
+                  {event.location}, {org.address.locality}, {org.address.region}
+                  .
+                </span>
+              </p>
+              {isUpcoming && (
+                <p class="mt-4 text-sm leading-7 text-ink/60">
+                  Not sure where to go, or need anything before you arrive?{' '}
+                  <a
+                    href="/#contact"
+                    class="text-brand underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand"
+                  >
+                    Send us a message
+                  </a>{' '}
+                  and we will get back to you.
+                </p>
+              )}
+            </div>
+          )}
 
           <div class="mt-12 border-t border-ink/10 pt-10">
             <h2 class="heading-3 text-ink">Share this event</h2>
