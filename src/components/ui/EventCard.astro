@@ -14,7 +14,7 @@ const isUpcoming = event.status === 'upcoming';
 <article class="group grid overflow-hidden rounded-md border border-ink/10 bg-white shadow-sm shadow-black/[0.02] md:grid-cols-[minmax(0,0.85fr)_minmax(0,1.4fr)]">
   <PosterSlot
     poster={event.poster}
-    alt={`${event.title} poster`}
+    alt={event.posterAlt ?? `${event.title} poster`}
     ratio="aspect-[4/5]"
     class="border-b border-ink/10 md:border-b-0 md:border-r"
   />

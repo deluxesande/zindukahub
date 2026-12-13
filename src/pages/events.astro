@@ -13,7 +13,9 @@ const schema = events.map((event) => ({
   name: event.title,
   startDate: event.startDate,
   eventStatus: 'https://schema.org/EventScheduled',
-  eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
+  eventAttendanceMode: event.hybrid
+    ? 'https://schema.org/MixedEventAttendanceMode'
+    : 'https://schema.org/OfflineEventAttendanceMode',
   description: event.description,
   url: new URL(`/events/${event.slug}/`, Astro.site).href,
   ...(event.location && {

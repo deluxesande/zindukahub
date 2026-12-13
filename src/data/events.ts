@@ -1,5 +1,7 @@
 import type { ImageMetadata } from 'astro';
 import ctfDatePoster from '../assets/events/ctf-date-poster.jpg';
+import designMasterclassPartner from '../assets/events/design-masterclass-partner.jpg';
+import designMasterclassSpeaker from '../assets/events/design-masterclass-speaker.jpg';
 import halloweenPoster from '../assets/events/halloween-party-poster.jpg';
 import movieNightPoster from '../assets/events/movie-night-poster.jpg';
 
@@ -15,6 +17,7 @@ export type EventItem = {
   startDate: string;
   time?: string;
   location?: string;
+  hybrid?: boolean;
   /** Event organizers when the event was hosted outside Zinduka Hub. */
   organizers?: string[];
   /** Optional: only set when the event clearly belongs to one audience. */
@@ -22,6 +25,8 @@ export type EventItem = {
   description: string;
   /** Poster artwork. */
   poster: ImageMetadata;
+  posterAlt?: string;
+  additionalPosters?: { image: ImageMetadata; alt: string }[];
   /** Longer write-up for the detail page. */
   about?: string;
   /** Event highlights. */
@@ -41,18 +46,40 @@ export type EventItem = {
 // ---------------------------------------------------------------------------
 export const events: EventItem[] = [
   {
+    slug: 'design-masterclass',
+    title: 'Design Masterclass & Workshop',
+    date: 'December 12, 2026',
+    startDate: '2026-12-12T11:00:00+03:00',
+    time: '11:00 AM',
+    location: 'ART 102',
+    hybrid: true,
+    track: 'Creatives',
+    organizers: ['Deluxe'],
+    description:
+      'Zinduka Hub partnered with Deluxe for a hybrid design masterclass featuring Christine Kimathi, founder of Design by Fiora. Under the theme “Beyond Generic Design in the AI Era,” the workshop explored how to spot generic design and rebuild a distinct visual identity.',
+    poster: designMasterclassSpeaker,
+    posterAlt: 'Design Masterclass speaker poster featuring Christine Kimathi',
+    additionalPosters: [
+      {
+        image: designMasterclassPartner,
+        alt: 'Design Masterclass partner poster featuring Zinduka Hub',
+      },
+    ],
+    status: 'past',
+  },
+  {
     slug: 'ctf-date',
     title: 'CTF Date',
     date: 'December 5, 2026',
     startDate: '2026-12-05T11:00:00+03:00',
     time: '11:00 AM',
-    organizers: [
-      'Deluxe',
-      'Google Developer Groups on Campus at Chuka University',
-    ],
+    location: 'ART 102',
+    hybrid: true,
+    organizers: ['Deluxe'],
     description:
-      'Zinduka Hub was featured at CTF Date, a half-day cybersecurity event from Deluxe and Google Developer Groups on Campus at Chuka University. The beginner-friendly Capture the Flag challenge gave participants a chance to learn from both the red team (attack) and blue team (defense) perspectives.',
+      'Zinduka Hub sponsored CTF Date, a half-day hybrid Capture the Flag event by Deluxe. The beginner-friendly cybersecurity challenge let participants learn from both red-team (attack) and blue-team (defense) perspectives.',
     poster: ctfDatePoster,
+    posterAlt: 'CTF Date poster featuring Zinduka Hub as a sponsor',
     status: 'past',
   },
   {

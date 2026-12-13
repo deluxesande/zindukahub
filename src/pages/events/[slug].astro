@@ -42,7 +42,9 @@ const schema = [
     name: event.title,
     startDate: event.startDate,
     eventStatus: 'https://schema.org/EventScheduled',
-    eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
+    eventAttendanceMode: event.hybrid
+      ? 'https://schema.org/MixedEventAttendanceMode'
+      : 'https://schema.org/OfflineEventAttendanceMode',
     description: event.about ?? event.description,
     url: pageUrl,
     ...(event.location && {
@@ -242,13 +244,25 @@ const facts = [
           </div>
         </div>
 
-        <aside class="lg:sticky lg:top-28 lg:self-start">
+        <aside
+          class:list={[
+            'lg:self-start',
+            { 'lg:sticky lg:top-28': !event.additionalPosters?.length },
+          ]}
+        >
           <PosterSlot
             poster={event.poster}
-            alt={`${event.title} poster`}
+            alt={event.posterAlt ?? `${event.title} poster`}
             ratio="aspect-[4/5]"
             class="rounded-md border border-ink/10"
           />
+          {event.additionalPosters?.map(({ image, alt }) => (
+            <PosterSlot
+              poster={image}
+              alt={alt}
+              class="mt-4 rounded-md border border-ink/10"
+            />
+          ))}
           <div class="mt-6 rounded-md border border-ink/10 bg-white p-6">
             {isUpcoming ? (
               <>
