@@ -1,5 +1,10 @@
 import type { ImageMetadata } from 'astro';
 import aiesec from '../assets/logos/powered-by-Blue.png';
+import aiesec from '../assets/logos/aiesec-logo.png';
+import campusReview from '../assets/partners/campus-review.png';
+import dressWithUs from '../assets/partners/dress-with-us.png';
+import foundersLiveChuka from '../assets/partners/founders-live-chuka.png';
+import kool from '../assets/partners/kool.png';
 
 /** Cap height of a logo on the partners wall. */
 export type PartnerSize = 'max-h-16' | 'max-h-20' | 'max-h-24';
@@ -17,6 +22,6 @@ export interface Partner {
 }
 
 export const partners: Partner[] = [
-  // The powered-by lockup is tall and light, so it runs at the default.
+  // A wide mark that sits comfortably at the default height.
   { name: 'AIESEC', logo: aiesec },
 ];
