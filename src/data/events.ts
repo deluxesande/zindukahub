@@ -57,18 +57,8 @@ export const events: EventItem[] = [
   },
   {
     slug: 'halloween-party',
-    title: 'Halloween Party',
-    date: 'October 31, 2026',
-    startDate: '2026-10-31T09:00:00+03:00',
-    time: 'Starts 09:00',
-    location: 'Origins Club, opposite Space Q',
-    track: 'Creatives',
-    description:
-      'A Halloween art and fashion expo featuring an art wall, runway shows and a costume showcase at Origins Club. Entry was 250 KES.',
-    about:
-      'The Halloween edition brought artists, designers and visitors together. Artists displayed their work and spoke with visitors at the art wall, while designers and stylists presented collections and individual looks on the runway. Guests were encouraged to come in character.',
     title: 'Halloween Night',
-    date: 'October 31',
+    date: 'October 31, 2026',
     startDate: '2026-10-31T21:00:00+03:00',
     time: '9:00 PM till late',
     location: 'Origins Club, opposite Space Q',
