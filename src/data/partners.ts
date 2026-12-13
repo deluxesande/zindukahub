@@ -1,4 +1,5 @@
 import type { ImageMetadata } from 'astro';
+import aiesec from '../assets/logos/powered-by-Blue.png';
 import aiesec from '../assets/logos/aiesec-logo.png';
 import campusReview from '../assets/partners/campus-review.png';
 import dressWithUs from '../assets/partners/dress-with-us.png';
@@ -23,10 +24,4 @@ export interface Partner {
 export const partners: Partner[] = [
   // A wide mark that sits comfortably at the default height.
   { name: 'AIESEC', logo: aiesec },
-  // Thick letterforms: they read heavier than the rest at the same height.
-  { name: 'Dress With Us', logo: dressWithUs, size: 'max-h-16' },
-  // A framed badge with white space inside, so it needs more room.
-  { name: 'Founders Live Chuka', logo: foundersLiveChuka, size: 'max-h-24' },
-  { name: 'KOOL', logo: kool, size: 'max-h-16' },
-  { name: 'The Campus Review', logo: campusReview },
 ];

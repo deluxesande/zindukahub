@@ -8,8 +8,6 @@ import Button from '../components/ui/Button.astro';
 import { upcomingEvents, pastEvents, events } from '../data/events';
 import { org } from '../data/site';
 
-// One Event node per listed event, so search and answer engines can surface
-// dates, venues and booking links directly.
 const schema = events.map((event) => ({
   '@type': 'Event',
   name: event.title,
@@ -17,46 +15,59 @@ const schema = events.map((event) => ({
   eventStatus: 'https://schema.org/EventScheduled',
   eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
   description: event.description,
-  url: event.bookingUrl,
-  location: {
-    '@type': 'Place',
-    name: event.location,
-    address: {
-      '@type': 'PostalAddress',
-      addressLocality: org.address.locality,
-      addressRegion: org.address.region,
-      addressCountry: org.address.country,
+  url: new URL(`/events/${event.slug}/`, Astro.site).href,
+  ...(event.location && {
+    location: {
+      '@type': 'Place',
+      name: event.location,
+      address: {
+        '@type': 'PostalAddress',
+        addressLocality: org.address.locality,
+        addressRegion: org.address.region,
+        addressCountry: org.address.country,
+      },
     },
-  },
-  organizer: { '@id': `${org.url}/#organization` },
-  offers: {
-    '@type': 'Offer',
-    url: event.bookingUrl,
-    availability: 'https://schema.org/InStock',
-  },
+  }),
+  organizer: event.organizers?.map((name) => ({
+    '@type': 'Organization',
+    name,
+  })) ?? { '@id': `${org.url}/#organization` },
+  ...(event.status === 'upcoming' && {
+    offers: {
+      '@type': 'Offer',
+      url: event.bookingUrl,
+      availability: 'https://schema.org/InStock',
+    },
+  }),
 }));
 ---
 
 <Layout
   title="Events | Zinduka Hub"
-  description="See what’s coming up at Zinduka Hub and book your place through our events platform."
+  description="Browse upcoming Zinduka Hub events and revisit past showcases, screenings and events where we were featured."
   schema={schema}
 >
   <Header />
   <main id="main">
     <PageHero
       title="Events"
-      intro="Showcases, exhibitions and meet-ups for creatives, innovators, exhibitors and entrepreneurs. Pick an event and book your place on our events platform."
+      intro="Showcases, exhibitions and meet-ups for creatives, innovators, exhibitors and entrepreneurs. See what’s coming up and revisit past events."
     />
 
     <section class="bg-paper px-6 pb-16 sm:px-10 sm:pb-20">
       <div class="mx-auto max-w-page">
         <h2 class="heading-1 text-ink">Upcoming events</h2>
-        <div class="mt-8 space-y-6">
-          {upcomingEvents.map((event) => (
-            <EventCard event={event} />
-          ))}
-        </div>
+        {upcomingEvents.length > 0 ? (
+          <div class="mt-8 space-y-6">
+            {upcomingEvents.map((event) => (
+              <EventCard event={event} />
+            ))}
+          </div>
+        ) : (
+          <p class="mt-4 text-base leading-8 text-ink/70">
+            New dates will be posted here.
+          </p>
+        )}
       </div>
     </section>
 
