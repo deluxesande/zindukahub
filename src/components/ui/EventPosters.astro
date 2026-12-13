@@ -1,5 +1,6 @@
 ---
 import type { EventItem } from '../../data/events';
+import Icon from './Icon.astro';
 import PosterSlot from './PosterSlot.astro';
 
 interface Props {
@@ -13,6 +14,10 @@ const primary = {
   alt: event.posterAlt ?? `${event.title} poster`,
 };
 const posters = [primary, ...(event.additionalPosters ?? [])];
+const arrowButton =
+  'group/arrow pointer-events-auto grid size-11 place-items-center rounded-full text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white aria-disabled:pointer-events-none aria-disabled:opacity-45';
+const arrowIcon =
+  'size-8 rounded-full bg-white/95 shadow-md ring-1 ring-black/10 transition-colors group-hover/arrow:bg-white motion-reduce:transition-none';
 ---
 
 {posters.length === 1 ? (
@@ -20,7 +25,7 @@ const posters = [primary, ...(event.additionalPosters ?? [])];
 ) : (
   <div
     data-poster-gallery
-    class:list={['min-w-0 self-start overflow-hidden', className]}
+    class:list={['relative min-w-0 self-start overflow-hidden', className]}
   >
     <div
       data-poster-viewport
@@ -38,31 +43,38 @@ const posters = [primary, ...(event.additionalPosters ?? [])];
       ))}
     </div>
     <div data-poster-controls hidden>
-      <div class="flex items-center justify-between gap-2 border-t border-ink/10 bg-white px-3 py-1 text-sm">
+      <div class="pointer-events-none absolute inset-0 flex items-center justify-between px-1 sm:px-2">
         <button
           type="button"
           data-poster-previous
           aria-label="Previous poster"
           aria-disabled="true"
-          class="min-h-11 rounded-sm px-2 font-medium text-brand hover:underline focus-visible:outline-2 focus-visible:outline-brand aria-disabled:text-ink/45 aria-disabled:no-underline"
+          class={arrowButton}
         >
-          Previous
+          <Icon name="arrowRight" size={16} class={`${arrowIcon} rotate-180`} />
         </button>
-        <span data-poster-status role="status" class="text-ink/70">
-          1 of {posters.length}
-        </span>
         <button
           type="button"
           data-poster-next
           aria-label="Next poster"
-          class="min-h-11 rounded-sm px-2 font-medium text-brand hover:underline focus-visible:outline-2 focus-visible:outline-brand aria-disabled:text-ink/45 aria-disabled:no-underline"
+          class={arrowButton}
         >
-          Next
+          <Icon name="arrowRight" size={16} class={arrowIcon} />
         </button>
       </div>
+      <span data-poster-status role="status" class="sr-only">
+        1 of {posters.length}
+      </span>
     </div>
   </div>
 )}
+
+<style>
+  [data-poster-gallery]:has([data-poster-controls]:not([hidden]))
+    [data-poster-viewport] {
+    scrollbar-width: none;
+  }
+</style>
 
 <script>
   for (const gallery of document.querySelectorAll('[data-poster-gallery]')) {
